@@ -136,4 +136,85 @@ def extract_features(df: pd.DataFrame, config: Config) -> pd.DataFrame:
     df["session_vwap_z"] = (df["Close"] - df["session_vwap"]) / df["session_vwap_std"].replace(0, np.nan)
     df["session_vwap_dev_pct"] = 100.0 * (df["Close"] - df["session_vwap"]) / df["Close"].replace(0, np.nan)
 
+    # Intraday session range pct (strictly causal)
+    session_high_curr = grouped["High"].cummax()
+    session_low_curr = grouped["Low"].cummin()
+    df["session_range_pct"] = (session_high_curr - session_low_curr) / (
+        df["session_open"].abs() + EPS
+    )
+
+    # Opening gap vs previous trading day close
+    if "prev_day_close" in df.columns:
+        df["opening_gap_pct"] = (df["session_open"] - df["prev_day_close"]) / (
+            df["prev_day_close"].abs() + EPS
+        )
+    else:
+        df["opening_gap_pct"] = np.nan
+
+    # Rolling 12-bar volume shelf and z-score (strictly causal)
+    shelf_len = 12
+    rolling_vol = df["Volume"].rolling(shelf_len, min_periods=1).sum().replace(0, np.nan)
+    rolling_pv = pv.rolling(shelf_len, min_periods=1).sum()
+    rolling_pv2 = pv2.rolling(shelf_len, min_periods=1).sum()
+    volume_shelf = rolling_pv / rolling_vol
+    shelf_var = (rolling_pv2 / rolling_vol) - volume_shelf.pow(2)
+    shelf_std = shelf_var.clip(lower=0).pow(0.5)
+    df["volume_shelf_12"] = volume_shelf
+    df["volume_shelf_z_12"] = (df["Close"] - volume_shelf) / shelf_std.replace(0, np.nan)
+
+    # Strictly causal intraday Morning Range (<= 11:00) and Acceptance
+    time_int = (
+        df["time_int"]
+        if "time_int" in df.columns
+        else (df.index.hour * 100 + df.index.minute)
+    )
+    is_morning_window = time_int <= 1100
+    morning_high = (
+        df["High"].where(is_morning_window).groupby(trade_date).cummax().groupby(trade_date).ffill()
+    )
+    morning_low = (
+        df["Low"].where(is_morning_window).groupby(trade_date).cummin().groupby(trade_date).ffill()
+    )
+    morning_range = (morning_high - morning_low).replace(0, np.nan)
+    morning_mid = (morning_high + morning_low) / 2.0
+    above_morning_mid = (df["Close"] > morning_mid).astype(float)
+    df["morning_high"] = morning_high
+    df["morning_low"] = morning_low
+    df["morning_is_ready"] = (time_int > 1100).astype(bool)
+    df["morning_breakout_up"] = (df["Close"] - morning_high) / (morning_range + EPS)
+    df["morning_breakout_down"] = (df["Close"] - morning_low) / (morning_range + EPS)
+    df["morning_accept_above_mid"] = (
+        above_morning_mid.groupby(trade_date)
+        .transform(lambda s: s.rolling(4, min_periods=1).mean())
+    )
+
+    # Strictly causal intraday Lunch Range (11:00 - 12:55)
+    is_lunch_window = (time_int >= 1100) & (time_int <= 1255)
+    lunch_high = (
+        df["High"].where(is_lunch_window).groupby(trade_date).cummax().groupby(trade_date).ffill()
+    )
+    lunch_low = (
+        df["Low"].where(is_lunch_window).groupby(trade_date).cummin().groupby(trade_date).ffill()
+    )
+    lunch_range = (lunch_high - lunch_low).replace(0, np.nan)
+    df["lunch_high"] = lunch_high
+    df["lunch_low"] = lunch_low
+    df["lunch_is_ready"] = (time_int > 1255).astype(bool)
+    df["lunch_pos"] = (df["Close"] - lunch_low) / (lunch_range + EPS)
+    df["lunch_breakout_up"] = (df["Close"] - lunch_high) / (lunch_range + EPS)
+    df["lunch_breakout_down"] = (df["Close"] - lunch_low) / (lunch_range + EPS)
+
+    # Intraday persistence relative to session_open (strictly causal)
+    persist_window = max(1, int(config.micro_lookback))
+    above_open = (df["Close"] > df["session_open"]).astype(float)
+    below_open = (df["Close"] < df["session_open"]).astype(float)
+    df["persist_above_open"] = (
+        above_open.groupby(trade_date)
+        .transform(lambda s: s.rolling(persist_window, min_periods=1).mean())
+    )
+    df["persist_below_open"] = (
+        below_open.groupby(trade_date)
+        .transform(lambda s: s.rolling(persist_window, min_periods=1).mean())
+    )
+
     return df

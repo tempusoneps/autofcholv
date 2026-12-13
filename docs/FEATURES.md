@@ -19,10 +19,32 @@ The pipeline executes in the order listed below.
 | `session_progress` | float | Vị trí trong phiên |
 | `is_morning` | bool | True if timestamp is in morning session (time_int < 1200) |
 | `is_afternoon` | bool | True if timestamp is in afternoon session (time_int > 1200) |
+| `bar_in_day` | int | Zero-based bar index within each trading day |
+| `minutes_to_close` | int | Minutes remaining until intraday force-close time (14:25) |
 
 ---
 
-## 2. Daily Resample — `resample.py`
+## 2. Opening Range Breakout (ORB) — `orb.py`
+
+| Column | Type | Description |
+|---|---|---|
+| `orb_high` | float | Leak-free intraday high over the first orb_window bars of the trading day |
+| `orb_low` | float | Leak-free intraday low over the first orb_window bars of the trading day |
+| `orb_is_ready` | bool | True once bar_in_day >= orb_window and the opening range is complete |
+| `orb_width_atr` | float | Opening range width (orb_high - orb_low) normalized by 14-period ATR |
+| `orb_dist_high_atr` | float | Signed distance (Close - orb_high) normalized by 14-period ATR |
+| `orb_dist_low_atr` | float | Signed distance (Close - orb_low) normalized by 14-period ATR |
+| `orb_pos` | float | Close position relative to opening range: (Close - orb_low) / (orb_high - orb_low + eps) |
+| `orb_dist_high_delta_1` | float | One-bar intraday change of orb_dist_high_atr |
+| `orb_dist_low_delta_1` | float | One-bar intraday change of orb_dist_low_atr |
+| `orb_break_up_count` | int | Cumulative count of bars in the current day with Close > orb_high after ORB is ready |
+| `orb_break_down_count` | int | Cumulative count of bars in the current day with Close < orb_low after ORB is ready |
+| `orb_is_first_break_up` | bool | True on the first bar of the day after ORB is ready where Close > orb_high |
+| `orb_is_first_break_down` | bool | True on the first bar of the day after ORB is ready where Close < orb_low |
+
+---
+
+## 3. Daily Resample — `resample.py`
 
 | Column | Type | Description |
 |---|---|---|
@@ -34,6 +56,13 @@ The pipeline executes in the order listed below.
 | `prev_day_pivot` | float | day_pivot.shift(1) |
 | `prev_day_r1` | float | Pivot resistance R1 from completed previous trading day |
 | `prev_day_s1` | float | Pivot support S1 from completed previous trading day |
+| `prev_day_ema20` | float | 20-day EMA of daily Close shifted by one completed trading day |
+| `prev_day_ema20_bias` | float | Directional daily trend bias (+1, 0, -1) from previous trading day Close vs EMA 20 |
+| `prev_day_close_vs_ema20_pct` | float | Relative percentage distance of previous trading day Close from its 20-day EMA |
+| `prev_day_ema20_slope_pct` | float | One-day percentage change of the previous trading day 20-day EMA |
+| `prev_day_bias_streak` | float | Signed count of consecutive completed trading days with the same daily EMA 20 bias |
+| `close_vs_prev_day_ema20_atr` | float | Signed intraday distance (Close - prev_day_ema20) normalized by 14-period ATR |
+| `close_vs_prev_day_close_atr` | float | Signed intraday distance (Close - prev_day_close) normalized by 14-period ATR |
 | `prev_15m_open` | float | Open price of completed 15-minute bar |
 | `prev_15m_high` | float | High price of completed 15-minute bar |
 | `prev_15m_low` | float | Low price of completed 15-minute bar |
@@ -64,7 +93,7 @@ The pipeline executes in the order listed below.
 
 ---
 
-## 3. Candlestick Geometry — `candlestick.py`
+## 4. Candlestick Geometry — `candlestick.py`
 
 | Column | Type | Description |
 |---|---|---|
@@ -84,6 +113,7 @@ The pipeline executes in the order listed below.
 | `clv` | float | clv = 1 if High = Low else ((Close-Low) - (High-Close)) / (High - Low) |
 | `ibs` | float | ibs = (close - low) / (high - low) |
 | `candle_strength` | float | candle_strength = body / (height + epsilon) |
+| `body_atr_ratio` | float | Signed candle body divided by 14-period ATR: (Close - Open) / ATR(14) |
 | `vbr` | float | vbr = Volume / (High - Low) |
 | `wick_imbalance` | float | wick imbalance = upper wick - lower wick |
 | `color` | int | color |
@@ -95,7 +125,7 @@ The pipeline executes in the order listed below.
 
 ---
 
-## 4. Close Price Indicators — `close.py`
+## 5. Close Price Indicators — `close.py`
 
 | Column | Type | Description |
 |---|---|---|
@@ -299,10 +329,14 @@ The pipeline executes in the order listed below.
 | `stochrsi_d` | float | StochRSI D line |
 | `williams_r_14` | float | Williams %R over 14 periods |
 | `bb_percent_b_medium_2` | float | Bollinger Band percent B with medium lookback and 2 standard deviations |
+| `rsi_5` | float | Fast 5-period Relative Strength Index of Close |
+| `rsi_8` | float | Fast 8-period Relative Strength Index of Close |
+| `micro_ret_3` | float | 3-bar percentage return of Close |
+| `meso_corr_12` | float | Rolling 12-bar Pearson correlation between Close and linear bar index [0..11] |
 
 ---
 
-## 5. Price Derived Indicators — `price.py`
+## 6. Price Derived Indicators — `price.py`
 
 | Column | Type | Description |
 |---|---|---|
@@ -339,7 +373,7 @@ The pipeline executes in the order listed below.
 | `session_high_shift1` | float | Running session High shifted one bar within the trading day |
 | `session_low_shift1` | float | Running session Low shifted one bar within the trading day |
 | `close_vs_session_range` | float | Close normalized within prior shifted session high-low range |
-| `session_range_pct` | float | Running session high-low range divided by session_open, percent |
+| `session_range_pct` | float | Causal intraday (cummax High - cummin Low) divided by session_open |
 | `session_body_pct` | float | Close minus session_open divided by session_open, percent |
 | `session_body_rate` | float | Close minus session_open divided by previous trading day range |
 | `session_mom_y` | float | Close percent change versus previous trading day close |
@@ -350,10 +384,27 @@ The pipeline executes in the order listed below.
 | `session_vwap_lower_1_5` | float | session_vwap minus 1.5 session_vwap_std |
 | `session_vwap_z` | float | Close minus session_vwap divided by session_vwap_std |
 | `session_vwap_dev_pct` | float | Close deviation from session_vwap divided by Close, percent |
+| `opening_gap_pct` | float | Overnight opening gap: (session_open - prev_day_close) / prev_day_close |
+| `volume_shelf_12` | float | Rolling 12-bar volume-weighted average price |
+| `volume_shelf_z_12` | float | Z-score of Close relative to 12-bar rolling volume-weighted price shelf |
+| `morning_high` | float | Leak-free intraday high over morning window (time_int <= 1100) |
+| `morning_low` | float | Leak-free intraday low over morning window (time_int <= 1100) |
+| `morning_is_ready` | bool | True once time_int > 1100 and the morning range is complete |
+| `morning_breakout_up` | float | (Close - morning_high) divided by morning range width |
+| `morning_breakout_down` | float | (Close - morning_low) divided by morning range width |
+| `morning_accept_above_mid` | float | Intraday 4-bar rolling fraction of bars closing above morning range midpoint |
+| `lunch_high` | float | Leak-free intraday high over lunch balance window (1100 <= time_int <= 1255) |
+| `lunch_low` | float | Leak-free intraday low over lunch balance window (1100 <= time_int <= 1255) |
+| `lunch_is_ready` | bool | True once time_int > 1255 and the lunch balance range is complete |
+| `lunch_pos` | float | (Close - lunch_low) divided by lunch range width |
+| `lunch_breakout_up` | float | (Close - lunch_high) divided by lunch range width |
+| `lunch_breakout_down` | float | (Close - lunch_low) divided by lunch range width |
+| `persist_above_open` | float | Intraday micro-lookback rolling fraction of bars closing above session_open |
+| `persist_below_open` | float | Intraday micro-lookback rolling fraction of bars closing below session_open |
 
 ---
 
-## 6. Trend Indicators — `trend.py`
+## 7. Trend Indicators — `trend.py`
 
 | Column | Type | Description |
 |---|---|---|
@@ -505,7 +556,10 @@ The pipeline executes in the order listed below.
 | `ema_21` | float | Exponential moving average of Close over 21 periods |
 | `ema_55` | float | Exponential moving average of Close over 55 periods |
 | `ema_250` | float | Exponential moving average of Close over 250 periods |
+| `close_vs_ema55_atr` | float | Signed distance of Close from EMA 55 normalized by 14-period ATR |
+| `ema55_slope_atr` | float | Micro-lookback change of EMA 55 normalized by 14-period ATR |
 | `adx_14` | float | Average Directional Index over 14 periods |
+| `adx_42` | float | Slow Average Directional Index over 42 periods |
 | `dmp_14` | float | Positive directional movement over 14 periods |
 | `dmn_14` | float | Negative directional movement over 14 periods |
 | `psar_bull` | bool | True when Parabolic SAR indicates a bullish leg |
@@ -514,7 +568,7 @@ The pipeline executes in the order listed below.
 
 ---
 
-## 7. Volatility Indicators — `volatility.py`
+## 8. Volatility Indicators — `volatility.py`
 
 | Column | Type | Description |
 |---|---|---|
@@ -641,7 +695,7 @@ The pipeline executes in the order listed below.
 
 ---
 
-## 8. Volume — `volume.py`
+## 9. Volume — `volume.py`
 
 | Column | Type | Description |
 |---|---|---|
@@ -726,7 +780,7 @@ The pipeline executes in the order listed below.
 
 ---
 
-## 9. Liquidity / Composite Proxies — `liquidity.py`
+## 10. Liquidity / Composite Proxies — `liquidity.py`
 
 | Column | Type | Description |
 |---|---|---|
@@ -748,7 +802,7 @@ The pipeline executes in the order listed below.
 
 ---
 
-## 10. Lag Features — `lag.py`
+## 11. Lag Features — `lag.py`
 
 | Column | Type | Description |
 |---|---|---|
@@ -780,7 +834,7 @@ The pipeline executes in the order listed below.
 
 ---
 
-## 11. Mixed / Advanced Indicators — `mix.py`
+## 12. Mixed / Advanced Indicators — `mix.py`
 
 | Column | Type | Description |
 |---|---|---|
@@ -825,7 +879,7 @@ The pipeline executes in the order listed below.
 
 ---
 
-## 12. Group / Pattern Features — `group.py`
+## 13. Group / Pattern Features — `group.py`
 
 | Column | Type | Description |
 |---|---|---|
@@ -861,7 +915,7 @@ The pipeline executes in the order listed below.
 
 ---
 
-## 13. K-Means Clustering Features — `kmeans.py`
+## 14. K-Means Clustering Features — `kmeans.py`
 
 | Column | Type | Description |
 |---|---|---|
@@ -878,7 +932,7 @@ The pipeline executes in the order listed below.
 
 ---
 
-## 14. HDBSCAN Clustering Features — `hdbscan.py`
+## 15. HDBSCAN Clustering Features — `hdbscan.py`
 
 | Column | Type | Description |
 |---|---|---|
@@ -895,7 +949,7 @@ The pipeline executes in the order listed below.
 
 ---
 
-## 15. Gaussian Mixture Model (GMM) Clustering Features — `gmm.py`
+## 16. Gaussian Mixture Model (GMM) Clustering Features — `gmm.py`
 
 | Column | Type | Description |
 |---|---|---|
@@ -912,7 +966,7 @@ The pipeline executes in the order listed below.
 
 ---
 
-## 16. DBSCAN Density-Based Clustering Features — `dbscan.py`
+## 17. DBSCAN Density-Based Clustering Features — `dbscan.py`
 
 | Column | Type | Description |
 |---|---|---|
@@ -929,7 +983,7 @@ The pipeline executes in the order listed below.
 
 ---
 
-## 17. Agglomerative Hierarchical Clustering Features — `agglomerative.py`
+## 18. Agglomerative Hierarchical Clustering Features — `agglomerative.py`
 
 | Column | Type | Description |
 |---|---|---|
@@ -946,7 +1000,7 @@ The pipeline executes in the order listed below.
 
 ---
 
-## 18. BIRCH Hierarchical Clustering Features — `birch.py`
+## 19. BIRCH Hierarchical Clustering Features — `birch.py`
 
 | Column | Type | Description |
 |---|---|---|
@@ -963,7 +1017,7 @@ The pipeline executes in the order listed below.
 
 ---
 
-## 19. OPTICS Density-Based Clustering Features — `optics.py`
+## 20. OPTICS Density-Based Clustering Features — `optics.py`
 
 | Column | Type | Description |
 |---|---|---|
@@ -980,7 +1034,7 @@ The pipeline executes in the order listed below.
 
 ---
 
-## 20. Spectral Graph-Based Clustering Features — `spectral.py`
+## 21. Spectral Graph-Based Clustering Features — `spectral.py`
 
 | Column | Type | Description |
 |---|---|---|

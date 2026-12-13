@@ -2,6 +2,7 @@ import numpy as np
 import pandas as pd
 
 from autofcholv.config.config import Config, ensure_config
+from autofcholv.utils.indicators import EPS, get_atr
 
 
 def get_1D_data(df: pd.DataFrame, config: Config | None = None) -> pd.DataFrame:
@@ -38,6 +39,35 @@ def get_1D_data(df: pd.DataFrame, config: Config | None = None) -> pd.DataFrame:
         2.0 * daily_data["prev_day_pivot"] - daily_data["prev_day_high"]
     )
 
+    day_ema20 = daily_data["day_close"].ewm(span=20, adjust=False, min_periods=1).mean()
+    day_bias = pd.Series(
+        np.where(
+            daily_data["day_close"] > day_ema20,
+            1,
+            np.where(daily_data["day_close"] < day_ema20, -1, 0),
+        ),
+        index=daily_data.index,
+        dtype=float,
+    )
+    streak_groups = day_bias.ne(day_bias.shift(1)).cumsum()
+    raw_streak = day_bias.groupby(streak_groups).cumcount() + 1
+    day_bias_streak = pd.Series(
+        np.where(day_bias == 0, 0.0, day_bias * raw_streak),
+        index=daily_data.index,
+        dtype=float,
+    )
+
+    daily_data["prev_day_ema20"] = day_ema20.shift(1)
+    daily_data["prev_day_ema20_bias"] = day_bias.shift(1)
+    daily_data["prev_day_close_vs_ema20_pct"] = (
+        daily_data["prev_day_close"] - daily_data["prev_day_ema20"]
+    ) / (daily_data["prev_day_ema20"].abs() + EPS)
+    prev_day_ema20_lag1 = daily_data["prev_day_ema20"].shift(1)
+    daily_data["prev_day_ema20_slope_pct"] = (
+        daily_data["prev_day_ema20"] - prev_day_ema20_lag1
+    ) / (prev_day_ema20_lag1.abs() + EPS)
+    daily_data["prev_day_bias_streak"] = day_bias_streak.shift(1)
+
     return daily_data[
         [
             "prev_day_close",
@@ -48,6 +78,11 @@ def get_1D_data(df: pd.DataFrame, config: Config | None = None) -> pd.DataFrame:
             "prev_day_pivot",
             "prev_day_r1",
             "prev_day_s1",
+            "prev_day_ema20",
+            "prev_day_ema20_bias",
+            "prev_day_close_vs_ema20_pct",
+            "prev_day_ema20_slope_pct",
+            "prev_day_bias_streak",
         ]
     ]
 
@@ -125,6 +160,14 @@ def extract_features(df: pd.DataFrame, config: Config) -> pd.DataFrame:
     merged_data = pd.merge(data, daily_data, left_on="time_d", right_index=True, how="left")
     merged_data = merged_data.drop(columns=["time_d"])
     merged_data.index = data.index
+
+    atr_14 = get_atr(merged_data, 14)
+    merged_data["close_vs_prev_day_ema20_atr"] = (
+        merged_data["Close"] - merged_data["prev_day_ema20"]
+    ) / (atr_14 + EPS)
+    merged_data["close_vs_prev_day_close_atr"] = (
+        merged_data["Close"] - merged_data["prev_day_close"]
+    ) / (atr_14 + EPS)
 
     # Resample Higher Timeframe Features (15m, 30m, 1H)
     for freq, prefix, delta in [

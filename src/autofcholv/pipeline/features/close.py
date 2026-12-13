@@ -1144,4 +1144,26 @@ def extract_features(df: pd.DataFrame, config: Config) -> pd.DataFrame:
     else:
         df["bb_percent_b_medium_2"] = np.nan
 
+    # Fast RSIs and trend monotonicity (Pearson correlation vs linear time)
+    rsi_5 = ta.rsi(df["Close"], length=5)
+    rsi_8 = ta.rsi(df["Close"], length=8)
+    df["rsi_5"] = rsi_5 if rsi_5 is not None else np.nan
+    df["rsi_8"] = rsi_8 if rsi_8 is not None else np.nan
+    df["micro_ret_3"] = df["Close"].pct_change(3)
+
+    meso_len = 12
+    y = df["Close"].to_numpy(dtype=float)
+    meso_corr = np.full(len(y), np.nan, dtype=float)
+    if len(y) >= meso_len:
+        x = np.arange(meso_len, dtype=float)
+        x_centered = x - x.mean()
+        x_norm = np.sqrt(np.sum(x_centered ** 2))
+        windows = np.lib.stride_tricks.sliding_window_view(y, meso_len)
+        y_centered = windows - windows.mean(axis=1, keepdims=True)
+        y_norm = np.sqrt(np.sum(y_centered ** 2, axis=1))
+        cov = y_centered @ x_centered
+        with np.errstate(divide="ignore", invalid="ignore"):
+            meso_corr[meso_len - 1 :] = np.where(y_norm > 0, cov / (y_norm * x_norm), 0.0)
+    df["meso_corr_12"] = meso_corr
+
     return df
