@@ -2,6 +2,7 @@ import numpy as np
 import pandas as pd
 import pandas_ta as ta
 from autofcholv.config.config import Config
+from autofcholv.utils.indicators import get_atr
 
 
 EPS = 1e-8
@@ -811,6 +812,11 @@ def extract_features(df: pd.DataFrame, config: Config) -> pd.DataFrame:
     for w in ema_windows:
         df[f"ema_{w}"] = ta.ema(df["Close"], length=w)
 
+    ema_55 = df["ema_55"] if "ema_55" in df.columns else ta.ema(df["Close"], length=55)
+    atr_14 = get_atr(df, 14)
+    df["close_vs_ema55_atr"] = (df["Close"] - ema_55) / (atr_14 + EPS)
+    df["ema55_slope_atr"] = (ema_55 - ema_55.shift(config.micro_lookback)) / (atr_14 + EPS)
+
     adx_params = config.classic_indicators.get("ADX", 14)
     adx_len1 = adx_params[0] if isinstance(adx_params, list) else int(adx_params)
 
@@ -826,6 +832,13 @@ def extract_features(df: pd.DataFrame, config: Config) -> pd.DataFrame:
         df["adx_14"] = np.nan
         df["dmp_14"] = np.nan
         df["dmn_14"] = np.nan
+
+    adx_42 = ta.adx(df["High"], df["Low"], df["Close"], length=42)
+    if adx_42 is not None and not adx_42.empty:
+        adx42_cols = [c for c in adx_42.columns if c.startswith("ADX_")]
+        df["adx_42"] = adx_42[adx42_cols[0]] if adx42_cols else adx_42.iloc[:, 0]
+    else:
+        df["adx_42"] = np.nan
 
     psar = ta.psar(df["High"], df["Low"], df["Close"])
     if psar is not None and not psar.empty:

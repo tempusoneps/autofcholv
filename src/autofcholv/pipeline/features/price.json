@@ -218,5 +218,95 @@
         "type": "float",
         "name": "Session VWAP Deviation Percent",
         "comment": "Close deviation from session_vwap divided by Close, percent"
+    },
+    "session_range_pct": {
+        "type": "float",
+        "name": "Session Range Percent",
+        "comment": "Causal intraday (cummax High - cummin Low) divided by session_open"
+    },
+    "opening_gap_pct": {
+        "type": "float",
+        "name": "Opening Gap Percent",
+        "comment": "Overnight opening gap: (session_open - prev_day_close) / prev_day_close"
+    },
+    "volume_shelf_12": {
+        "type": "float",
+        "name": "Rolling 12-Bar Volume Shelf",
+        "comment": "Rolling 12-bar volume-weighted average price"
+    },
+    "volume_shelf_z_12": {
+        "type": "float",
+        "name": "Rolling 12-Bar Volume Shelf Z-Score",
+        "comment": "Z-score of Close relative to 12-bar rolling volume-weighted price shelf"
+    },
+    "morning_high": {
+        "type": "float",
+        "name": "Morning Range High",
+        "comment": "Leak-free intraday high over morning window (time_int <= 1100)"
+    },
+    "morning_low": {
+        "type": "float",
+        "name": "Morning Range Low",
+        "comment": "Leak-free intraday low over morning window (time_int <= 1100)"
+    },
+    "morning_is_ready": {
+        "type": "bool",
+        "name": "Morning Range Ready",
+        "comment": "True once time_int > 1100 and the morning range is complete"
+    },
+    "morning_breakout_up": {
+        "type": "float",
+        "name": "Morning Breakout Up",
+        "comment": "(Close - morning_high) divided by morning range width"
+    },
+    "morning_breakout_down": {
+        "type": "float",
+        "name": "Morning Breakout Down",
+        "comment": "(Close - morning_low) divided by morning range width"
+    },
+    "morning_accept_above_mid": {
+        "type": "float",
+        "name": "Morning Acceptance Above Mid",
+        "comment": "Intraday 4-bar rolling fraction of bars closing above morning range midpoint"
+    },
+    "lunch_high": {
+        "type": "float",
+        "name": "Lunch Range High",
+        "comment": "Leak-free intraday high over lunch balance window (1100 <= time_int <= 1255)"
+    },
+    "lunch_low": {
+        "type": "float",
+        "name": "Lunch Range Low",
+        "comment": "Leak-free intraday low over lunch balance window (1100 <= time_int <= 1255)"
+    },
+    "lunch_is_ready": {
+        "type": "bool",
+        "name": "Lunch Range Ready",
+        "comment": "True once time_int > 1255 and the lunch balance range is complete"
+    },
+    "lunch_pos": {
+        "type": "float",
+        "name": "Lunch Range Position",
+        "comment": "(Close - lunch_low) divided by lunch range width"
+    },
+    "lunch_breakout_up": {
+        "type": "float",
+        "name": "Lunch Breakout Up",
+        "comment": "(Close - lunch_high) divided by lunch range width"
+    },
+    "lunch_breakout_down": {
+        "type": "float",
+        "name": "Lunch Breakout Down",
+        "comment": "(Close - lunch_low) divided by lunch range width"
+    },
+    "persist_above_open": {
+        "type": "float",
+        "name": "Persistence Above Session Open",
+        "comment": "Intraday micro-lookback rolling fraction of bars closing above session_open"
+    },
+    "persist_below_open": {
+        "type": "float",
+        "name": "Persistence Below Session Open",
+        "comment": "Intraday micro-lookback rolling fraction of bars closing below session_open"
     }
 }

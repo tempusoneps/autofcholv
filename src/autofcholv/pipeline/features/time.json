@@ -48,5 +48,15 @@
         "type": "bool",
         "name": "Is Afternoon",
         "comment": "True if timestamp is in afternoon session (time_int > 1200)"
+    },
+    "bar_in_day": {
+        "type": "int",
+        "name": "Bar In Day",
+        "comment": "Zero-based bar index within each trading day"
+    },
+    "minutes_to_close": {
+        "type": "int",
+        "name": "Minutes To Close",
+        "comment": "Minutes remaining until intraday force-close time (14:25)"
     }
 }

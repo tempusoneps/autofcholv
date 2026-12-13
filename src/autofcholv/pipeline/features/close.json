@@ -998,5 +998,25 @@
         "type": "float",
         "name": "Bollinger Percent B Medium 2",
         "comment": "Bollinger Band percent B with medium lookback and 2 standard deviations"
+    },
+    "rsi_5": {
+        "type": "float",
+        "name": "RSI 5",
+        "comment": "Fast 5-period Relative Strength Index of Close"
+    },
+    "rsi_8": {
+        "type": "float",
+        "name": "RSI 8",
+        "comment": "Fast 8-period Relative Strength Index of Close"
+    },
+    "micro_ret_3": {
+        "type": "float",
+        "name": "Micro Return 3",
+        "comment": "3-bar percentage return of Close"
+    },
+    "meso_corr_12": {
+        "type": "float",
+        "name": "Meso Trend Monotonicity Corr 12",
+        "comment": "Rolling 12-bar Pearson correlation between Close and linear bar index [0..11]"
     }
 }

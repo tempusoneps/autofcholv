@@ -5,6 +5,7 @@ from autofcholv.pipeline.features.close import extract_features as extract_close
 from autofcholv.pipeline.features.mix import extract_features as extract_mix_features
 from autofcholv.pipeline.features.price import extract_features as extract_price_features
 from autofcholv.pipeline.features.time import extract_features as extract_time_features
+from autofcholv.pipeline.features.orb import extract_features as extract_orb_features
 from autofcholv.pipeline.features.trend import extract_features as extract_trend_features
 from autofcholv.pipeline.features.volatility import extract_features as extract_volatility_features
 from autofcholv.pipeline.features.resample import extract_features as extract_resample_features
@@ -25,6 +26,7 @@ from autofcholv.utils.timing import timing, timeit
 
 FEATURE_STEPS = [
     ("time_features", extract_time_features),
+    ("orb_features", extract_orb_features),
     ("resample_features", extract_resample_features),
     ("candlestick_features", extract_candlestick_features),
     ("close_features", extract_close_features),

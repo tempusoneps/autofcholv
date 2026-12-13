@@ -1,0 +1,67 @@
+{
+    "orb_high": {
+        "type": "float",
+        "name": "Opening Range High",
+        "comment": "Leak-free intraday high over the first orb_window bars of the trading day"
+    },
+    "orb_low": {
+        "type": "float",
+        "name": "Opening Range Low",
+        "comment": "Leak-free intraday low over the first orb_window bars of the trading day"
+    },
+    "orb_is_ready": {
+        "type": "bool",
+        "name": "Opening Range Ready",
+        "comment": "True once bar_in_day >= orb_window and the opening range is complete"
+    },
+    "orb_width_atr": {
+        "type": "float",
+        "name": "Opening Range Width ATR",
+        "comment": "Opening range width (orb_high - orb_low) normalized by 14-period ATR"
+    },
+    "orb_dist_high_atr": {
+        "type": "float",
+        "name": "Distance to ORB High ATR",
+        "comment": "Signed distance (Close - orb_high) normalized by 14-period ATR"
+    },
+    "orb_dist_low_atr": {
+        "type": "float",
+        "name": "Distance to ORB Low ATR",
+        "comment": "Signed distance (Close - orb_low) normalized by 14-period ATR"
+    },
+    "orb_pos": {
+        "type": "float",
+        "name": "Position Within ORB",
+        "comment": "Close position relative to opening range: (Close - orb_low) / (orb_high - orb_low + eps)"
+    },
+    "orb_dist_high_delta_1": {
+        "type": "float",
+        "name": "ORB High Distance Delta 1",
+        "comment": "One-bar intraday change of orb_dist_high_atr"
+    },
+    "orb_dist_low_delta_1": {
+        "type": "float",
+        "name": "ORB Low Distance Delta 1",
+        "comment": "One-bar intraday change of orb_dist_low_atr"
+    },
+    "orb_break_up_count": {
+        "type": "int",
+        "name": "ORB Break Up Count",
+        "comment": "Cumulative count of bars in the current day with Close > orb_high after ORB is ready"
+    },
+    "orb_break_down_count": {
+        "type": "int",
+        "name": "ORB Break Down Count",
+        "comment": "Cumulative count of bars in the current day with Close < orb_low after ORB is ready"
+    },
+    "orb_is_first_break_up": {
+        "type": "bool",
+        "name": "ORB First Break Up",
+        "comment": "True on the first bar of the day after ORB is ready where Close > orb_high"
+    },
+    "orb_is_first_break_down": {
+        "type": "bool",
+        "name": "ORB First Break Down",
+        "comment": "True on the first bar of the day after ORB is ready where Close < orb_low"
+    }
+}

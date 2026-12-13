@@ -34,6 +34,7 @@ class Config:
     fast_trend_lookback: int = 24
     slow_trend_lookback: int = 245
     ibs_lookback: int = 5
+    orb_window: int = 2
     drop_first_rows: int = 245
     classic_indicators: Dict[str, Any] = field(
         default_factory=lambda: {
@@ -497,6 +498,7 @@ CONFIG_KEY_ALIASES = {
     "FAST_TREND_LOOKBACK": "fast_trend_lookback",
     "SLOW_TREND_LOOKBACK": "slow_trend_lookback",
     "IBS_LOOKBACK": "ibs_lookback",
+    "ORB_WINDOW": "orb_window",
     "DROP_FIRST_ROWS": "drop_first_rows",
     "CLASSIC_INDICATORS": "classic_indicators",
     "EMA_WINDOWS": "ema_windows",

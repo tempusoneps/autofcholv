@@ -39,6 +39,41 @@
         "name": "Previous Day S1",
         "comment": "Pivot support S1 from completed previous trading day"
     },
+    "prev_day_ema20": {
+        "type": "float",
+        "name": "Previous Day EMA 20",
+        "comment": "20-day EMA of daily Close shifted by one completed trading day"
+    },
+    "prev_day_ema20_bias": {
+        "type": "float",
+        "name": "Previous Day EMA 20 Bias",
+        "comment": "Directional daily trend bias (+1, 0, -1) from previous trading day Close vs EMA 20"
+    },
+    "prev_day_close_vs_ema20_pct": {
+        "type": "float",
+        "name": "Previous Day Close vs EMA 20 Pct",
+        "comment": "Relative percentage distance of previous trading day Close from its 20-day EMA"
+    },
+    "prev_day_ema20_slope_pct": {
+        "type": "float",
+        "name": "Previous Day EMA 20 Slope Pct",
+        "comment": "One-day percentage change of the previous trading day 20-day EMA"
+    },
+    "prev_day_bias_streak": {
+        "type": "float",
+        "name": "Previous Day Bias Streak",
+        "comment": "Signed count of consecutive completed trading days with the same daily EMA 20 bias"
+    },
+    "close_vs_prev_day_ema20_atr": {
+        "type": "float",
+        "name": "Close vs Previous Day EMA 20 ATR",
+        "comment": "Signed intraday distance (Close - prev_day_ema20) normalized by 14-period ATR"
+    },
+    "close_vs_prev_day_close_atr": {
+        "type": "float",
+        "name": "Close vs Previous Day Close ATR",
+        "comment": "Signed intraday distance (Close - prev_day_close) normalized by 14-period ATR"
+    },
     "prev_15m_open": {
         "type": "float",
         "name": "Previous 15m Open",

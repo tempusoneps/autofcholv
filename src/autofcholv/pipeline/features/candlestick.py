@@ -1,6 +1,7 @@
 import numpy as np
 import pandas as pd
 from autofcholv.config.config import Config
+from autofcholv.utils.indicators import EPS, get_atr
 
 
 def extract_features(df: pd.DataFrame, config: Config) -> pd.DataFrame:
@@ -43,6 +44,8 @@ def extract_features(df: pd.DataFrame, config: Config) -> pd.DataFrame:
 
     # Candle strength
     df['candle_strength'] = df['body'] / (height_safe + epsilon)
+    atr_14 = get_atr(df, 14)
+    df['body_atr_ratio'] = df['body'] / (atr_14 + EPS)
 
     # Volume (safe)
     df['vbr'] = (df['Volume'] / (height_safe + epsilon)).clip(

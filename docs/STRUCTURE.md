@@ -79,6 +79,8 @@
 │       │       ├── mix.json          # Mixed feature metadata.
 │       │       ├── optics.py         # OPTICS density-based clustering features.
 │       │       ├── optics.json       # OPTICS feature metadata.
+│       │       ├── orb.py            # Intraday Opening Range Breakout (ORB) features.
+│       │       ├── orb.json          # Opening Range Breakout feature metadata.
 │       │       ├── price.py          # Price-derived features such as VWAP and typical price.
 │       │       ├── price.json        # Price feature metadata.
 │       │       ├── resample.py       # Daily resample and previous-day features.
@@ -103,6 +105,7 @@
     ├── test_core.py                  # Core extraction and feature coverage tests.
     ├── test_disable_modules.py       # Fast isolated tests for DISABLE_MODULES feature filtering.
     ├── test_liquidity_proxies.py     # Fast isolated tests for liquidity and microstructure proxies.
+    ├── test_orb_features.py          # Fast isolated tests for ORB, body_atr_ratio, and intraday features.
     ├── test_regime_squeeze.py        # Fast isolated tests for TTM Squeeze and regime features.
     ├── test_smc_structure.py         # Fast isolated tests for SMC and price action structure features.
     └── test_volatility_estimators.py # Fast isolated tests for range-based volatility estimators.

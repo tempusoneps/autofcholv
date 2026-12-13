@@ -15,6 +15,7 @@ DEFAULT_OUTPUT = REPO_ROOT / "docs" / "FEATURES.md"
 
 PIPELINE_ORDER = [
     "time",
+    "orb",
     "resample",
     "candlestick",
     "close",
@@ -38,6 +39,7 @@ PIPELINE_ORDER = [
 
 MODULE_TITLES = {
     "time": "Time",
+    "orb": "Opening Range Breakout (ORB)",
     "resample": "Daily Resample",
     "candlestick": "Candlestick Geometry",
     "close": "Close Price Indicators",

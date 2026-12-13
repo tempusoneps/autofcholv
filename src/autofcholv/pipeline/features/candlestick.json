@@ -79,6 +79,11 @@
         "name": "Candle Strength",
         "comment": "candle_strength = body / (height + epsilon)"
     },
+    "body_atr_ratio": {
+        "type": "float",
+        "name": "Body ATR Ratio",
+        "comment": "Signed candle body divided by 14-period ATR: (Close - Open) / ATR(14)"
+    },
     "vbr": {
         "type": "float",
         "name": "Volume Box Ratio",

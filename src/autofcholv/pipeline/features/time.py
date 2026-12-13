@@ -22,5 +22,7 @@ def extract_features(df: pd.DataFrame, _config: Config) -> pd.DataFrame:
     df["session_progress"] = ((df.hour * 60 + df.minute) - 9 * 60) / (51 * 5)
     df["is_morning"] = (df["time_int"] < 1200)
     df["is_afternoon"] = (df["time_int"] > 1200)
+    df["bar_in_day"] = df.groupby(df.index.normalize()).cumcount().astype(int)
+    df["minutes_to_close"] = ((14 * 60 + 25) - (df["hour"] * 60 + df["minute"])).astype(int)
 
     return df
