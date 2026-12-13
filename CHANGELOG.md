@@ -5,6 +5,29 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.0] - 2026-12-13
+
+### Added
+- **ML Clustering Feature Modules**:
+  - Added unsupervised regime clustering modules: `kmeans`, `hdbscan`, `gmm`, `dbscan`, `agglomerative`, `birch`, `optics`, and `spectral` (`cluster_<algo>_xxx`).
+- **Module Filtering Configuration**:
+  - Added `DISABLE_MODULES` config option to selectively disable feature modules, with heavy clustering modules (`agglomerative`, `birch`, `dbscan`, `gmm`, `hdbscan`, `optics`, `spectral`) disabled by default.
+- **Intraday ORB & Strategy-Derived ML Features**:
+  - Added leak-free `orb.py` & `orb.json` module with configurable `ORB_WINDOW` (`orb_high`, `orb_low`, `orb_is_ready`, `orb_width_atr`, `orb_dist_*_atr`, `orb_pos`, `orb_break_*_count`, `orb_is_first_break_*`).
+  - Added `bar_in_day` and `minutes_to_close` in `time.py`, `body_atr_ratio` in `candlestick.py`, and `close_vs_ema55_atr`, `ema55_slope_atr`, `adx_42` in `trend.py`.
+  - Added weekend-safe Daily EMA20 bias, slope, streak, and ATR-normalized distance features in `resample.py`.
+  - Added causal Morning/Lunch range & acceptance features, `volume_shelf_12`/`volume_shelf_z_12`, `persist_above_open`/`persist_below_open`, `opening_gap_pct`, `session_range_pct`, and `weighted_close` rolling median features in `price.py`.
+  - Added vectorized trend monotonicity (`meso_corr_12`), `micro_ret_3`, `rsi_5`, and `rsi_8` in `close.py`.
+- **Isolated Unit Tests**:
+  - Added fast, isolated test suites (`tests/test_disable_modules.py`, `tests/test_orb_features.py`) including strict no-leakage checks.
+
+### Changed
+- Standardized clustering feature column names to `cluster_<algo>_xxx`.
+- Updated package version to `0.4.0`.
+
+### Removed
+- Removed `signal` module from the core feature extraction pipeline.
+
 ## [0.3.0] - 2026-08-16
 
 ### Added
